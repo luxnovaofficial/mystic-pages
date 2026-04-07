@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mystic — Rewards & Points</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --background: #020202;
+      --foreground: #eee;
+      --card: rgba(6, 0, 8, 0.6);
+      --primary: #a871cf;
+      --primary-glow: rgba(168, 113, 207, 0.07);
+      --primary-glow-strong: rgba(168, 113, 207, 0.15);
+      --secondary: #0b0b0b;
+      --muted-foreground: #9e9e9e;
+      --text-secondary: #b8c0cc;
+      --border: #323a46;
+      --border-subtle: #161616;
+      --green: #34d399;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 9999px;
+      --nav-bg: rgba(3, 4, 11, 0.6);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      line-height: 1.6;
+      min-height: 100vh;
+      font-size: 16px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo img { height: 28px; }
+    .nav-actions { display: flex; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-weight: 500;
+      font-size: 14px;
+      text-decoration: none;
+      border: 1px solid var(--primary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .btn-outline { background: #000; color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-glow); }
+    .btn-primary { background: var(--primary); color: #000; border-color: var(--primary); }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .page-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: var(--muted-foreground);
+      font-size: 15px;
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .section h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section .subtitle {
+      color: var(--muted-foreground);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .earn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .earn-row:last-child { border-bottom: none; }
+
+    .earn-row .desc {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .earn-row .value {
+      font-weight: 600;
+      color: var(--green);
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .detail-text {
+      color: var(--muted-foreground);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .explainer-box {
+      background: var(--secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 14px;
+      color: var(--muted-foreground);
+    }
+
+    .explainer-box strong { color: var(--foreground); }
+
+    .streak-bar {
+      display: flex;
+      gap: 3px;
+      margin-top: 14px;
+      margin-bottom: 8px;
+    }
+
+    .streak-day {
+      flex: 1;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--secondary);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+
+    .streak-day.filled {
+      background: var(--primary-glow-strong);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .streak-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .referral-cta {
+      background: var(--primary-glow);
+      border: 1px solid rgba(168, 113, 207, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .referral-cta .info h4 { font-size: 15px; margin-bottom: 4px; font-weight: 600; }
+    .referral-cta .info p { font-size: 13px; color: var(--muted-foreground); }
+
+    .event-card {
+      background: var(--secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 8px;
+    }
+
+    .event-card:last-child { margin-bottom: 0; }
+    .event-card .event-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+    .event-card .event-desc { color: var(--muted-foreground); font-size: 13px; }
+
+    .leaderboard {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .leaderboard th {
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+      padding: 0 0 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 500;
+    }
+
+    .leaderboard th:last-child,
+    .leaderboard td:last-child { text-align: right; }
+
+    .leaderboard td {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 14px;
+    }
+
+    .leaderboard tr:last-child td { border-bottom: none; }
+
+    .rank { font-weight: 700; width: 36px; }
+    .rank.gold { color: #f0c040; }
+    .rank.silver { color: #c0c0c0; }
+    .rank.bronze { color: #cd7f32; }
+    .earner-name { font-weight: 500; color: var(--text-secondary); }
+    .earner-pts { font-weight: 600; }
+
+    @media (max-width: 600px) {
+      .container { padding: 24px 16px 60px; }
+      .page-header h1 { font-size: 1.6rem; }
+      .referral-cta { flex-direction: column; text-align: center; }
+      .nav { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <a href="/" class="nav-logo">
+      <img src="mystic-logo.svg" alt="Mystic logo">
+    </a>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-outline">Log in</a>
+      <a href="#" class="btn btn-primary">Sign up</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <div class="page-header">
+      <h1>Rewards & Points</h1>
+    </div>
+
+    <!-- How to Earn -->
+    <div class="section">
+      <h2>How to Earn</h2>
+      <p class="subtitle">Earn points every time you trade through Mystic.</p>
+
+      <div class="earn-row">
+        <div>
+          <div class="desc">Trade</div>
+          <div class="detail-text">1 point for every $1 spent</div>
+        </div>
+        <div class="value">1 pt / $1</div>
+      </div>
+
+      <div class="earn-row">
+        <div>
+          <div class="desc">Winning Boost</div>
+          <div class="detail-text">10% increase on winning bids</div>
+        </div>
+        <div class="value">+10%</div>
+      </div>
+
+      <div class="earn-row">
+        <div>
+          <div class="desc">Refer Friends</div>
+          <div class="detail-text">Share your referral code and earn points when they join</div>
+        </div>
+        <div class="value">+100 pts</div>
+      </div>
+    </div>
+
+    <!-- Winning Boost -->
+    <div class="section">
+      <h2>Winning Boost</h2>
+      <p class="subtitle">10% increase on winning bids. Respects volume.</p>
+      <div class="explainer-box">
+        <strong>Example:</strong> You put $100 on a bet and win.<br>
+        Base earn: <span style="color: var(--green);">100 pts</span> (for the dollars spent)<br>
+        Winning boost (10%): <span style="color: var(--green);">+10 pts</span><br>
+        <strong>Total: 110 pts</strong>
+      </div>
+    </div>
+
+    <!-- Streak Multiplier -->
+    <div class="section">
+      <h2>Streak Multiplier</h2>
+      <p class="subtitle">Daily bets increase your multiplier from 1× up to 2× points. Takes 10 days to hit max.</p>
+
+      <div class="streak-bar">
+        <div class="streak-day filled">1.0×</div>
+        <div class="streak-day filled">1.1×</div>
+        <div class="streak-day filled">1.2×</div>
+        <div class="streak-day">1.3×</div>
+        <div class="streak-day">1.4×</div>
+        <div class="streak-day">1.5×</div>
+        <div class="streak-day">1.6×</div>
+        <div class="streak-day">1.7×</div>
+        <div class="streak-day">1.8×</div>
+        <div class="streak-day">1.9×</div>
+        <div class="streak-day">2.0×</div>
+      </div>
+      <div class="streak-labels">
+        <span>Day 1</span>
+        <span>Day 10 — 2× Max</span>
+      </div>
+    </div>
+
+    <!-- Refer Friends -->
+    <div class="section">
+      <h2>Refer Friends</h2>
+      <div class="referral-cta">
+        <div class="info">
+          <h4>Your Referral Code</h4>
+          <p>Share your code with friends and earn 100 points when they join.</p>
+        </div>
+        <a href="#" class="btn btn-primary">Get Your Code →</a>
+      </div>
+    </div>
+
+    <!-- Special Events -->
+    <div class="section">
+      <h2>Special Events</h2>
+      <p class="subtitle">Limited-time boosts and bonus opportunities. Check back for new events.</p>
+
+      <div class="event-card">
+        <div class="event-desc">No active events right now. Stay tuned.</div>
+      </div>
+    </div>
+
+    <!-- Top Earners -->
+    <div class="section">
+      <h2>Top Earners</h2>
+
+      <table class="leaderboard">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Trader</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rank gold">1</td>
+            <td class="earner-name">0x7a3...f91d</td>
+            <td class="earner-pts">12,480</td>
+          </tr>
+          <tr>
+            <td class="rank silver">2</td>
+            <td class="earner-name">0x4e1...c82a</td>
+            <td class="earner-pts">9,210</td>
+          </tr>
+          <tr>
+            <td class="rank bronze">3</td>
+            <td class="earner-name">0xb29...d04f</td>
+            <td class="earner-pts">7,850</td>
+          </tr>
+          <tr>
+            <td class="rank">4</td>
+            <td class="earner-name">0x1f8...a37c</td>
+            <td class="earner-pts">5,320</td>
+          </tr>
+          <tr>
+            <td class="rank">5</td>
+            <td class="earner-name">0x9d6...e15b</td>
+            <td class="earner-pts">4,100</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>

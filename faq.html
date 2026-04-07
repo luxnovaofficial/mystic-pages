@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mystic — Help Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --background: #020202;
+      --foreground: #eee;
+      --card: rgba(6, 0, 8, 0.6);
+      --primary: #a871cf;
+      --primary-glow: rgba(168, 113, 207, 0.07);
+      --secondary: #0b0b0b;
+      --muted-foreground: #9e9e9e;
+      --text-secondary: #b8c0cc;
+      --border: #323a46;
+      --border-subtle: #161616;
+      --radius: 14px;
+      --radius-pill: 9999px;
+      --nav-bg: rgba(3, 4, 11, 0.6);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      line-height: 1.6;
+      min-height: 100vh;
+      font-size: 16px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo img { height: 28px; }
+    .nav-actions { display: flex; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-weight: 500;
+      font-size: 14px;
+      text-decoration: none;
+      border: 1px solid var(--primary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .btn-outline { background: #000; color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-glow); }
+    .btn-primary { background: var(--primary); color: #000; border-color: var(--primary); }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { background: var(--secondary); color: var(--text-secondary); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .page-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: var(--muted-foreground);
+      font-size: 15px;
+    }
+
+    /* FAQ */
+    .faq-section { margin-bottom: 32px; }
+
+    .faq-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .faq-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .faq-item:hover { border-color: rgba(168, 113, 207, 0.3); }
+
+    .faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--foreground);
+      padding: 16px 20px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: inherit;
+      line-height: 1.4;
+    }
+
+    .faq-question:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .faq-question .chevron {
+      font-size: 10px;
+      color: var(--muted-foreground);
+      transition: transform 0.25s;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-question .chevron { transform: rotate(180deg); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .faq-item.open .faq-answer { max-height: 800px; }
+
+    .faq-answer-inner {
+      padding: 0 20px 18px;
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.7;
+    }
+
+    .faq-answer-inner p { margin-bottom: 10px; }
+    .faq-answer-inner p:last-child { margin-bottom: 0; }
+    .faq-answer-inner a { color: var(--primary); text-decoration: none; }
+    .faq-answer-inner a:hover { text-decoration: underline; }
+
+    .help-links {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .help-links h3 { font-size: 16px; margin-bottom: 6px; font-weight: 700; }
+    .help-links p { color: var(--muted-foreground); font-size: 14px; margin-bottom: 16px; }
+
+    .help-links-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 24px 16px 60px; }
+      .page-header h1 { font-size: 1.6rem; }
+      .nav { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <a href="/" class="nav-logo">
+      <img src="mystic-logo.svg" alt="Mystic logo">
+    </a>
+    <div class="nav-actions">
+      <a href="#" class="btn btn-outline">Log in</a>
+      <a href="#" class="btn btn-primary">Sign up</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <div class="page-header">
+      <h1>Help Center</h1>
+    </div>
+
+    <!-- FAQ -->
+    <div class="faq-section">
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFAQ(this)">
+          What are prediction markets?
+          <span class="chevron">▼</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Prediction markets are financial markets but for real-world events, such as elections, award shows, weather, sports, and more. On a prediction market, you can buy YES contracts or NO contracts. If you are right - meaning you bought a YES contract, and the event happens, or a NO, and it does not happen - you get paid out $1 per contract. If you're wrong, you get paid $0.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFAQ(this)">
+          Why are prediction markets important?
+          <span class="chevron">▼</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Prediction markets serve a real economic, utilitarian purpose. There is more transparency and truth because traders driving the odds of an event happening have skin in the game - people trade their money on what they think will happen, not what they want to happen. Mystic's peer-to-peer model is also what makes our markets so accurate. By aggregating the wisdom of the crowd to determine an event's odds, we are able to produce forecasts that outperform polling, expert analysis, and other methods of forecasting the future.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFAQ(this)">
+          How does trading sports-related Event Contracts differ from sports betting?
+          <span class="chevron">▼</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Prediction markets are different from sports betting from the way our exchange operates on a structural level, which has significant effects on our products and business model. Unlike a sportsbook, which takes the other side of every bet from customers, Mystic is an exchange where people on both sides of trades can meet, similar to the way that stock and derivatives exchanges work. Sports betting operates like a casino, where everyone is playing against the "house." Prediction Markets work like the stock market, with customers trading against other customers. In short: unlike a casino, Mystic doesn't win when our customers lose. This leads to a few key differences: the ability to always exit your position at fair market value and never being banned or limited just for winning (features of casinos), as well as better pricing for the end customer, since the odds don't have a baked-in cut for the "house."</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFAQ(this)">
+          What regions are not able to trade?
+          <span class="chevron">▼</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Please refer to the blocked countries and regions from both Polymarket & Kalshi.</p>
+            <p><a href="https://help.polymarket.com/en/articles/13364163-geographic-restrictions" target="_blank">View geographic restrictions →</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFAQ(this)">
+          Where is my wallet stored?
+          <span class="chevron">▼</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Non-custodial - you're in control.</p>
+            <p>Mystic recognizes the importance of a trustworthy environment for managing your funds. To ensure this, we use non-custodial wallets, meaning we never take possession of your USDC. This approach gives you full control over your assets, providing protection against potential security threats like hacks, misuse, and unauthorized transactions.</p>
+            <p><strong style="color: var(--foreground);">Your keys = your funds</strong><br>
+            A private key acts like a highly secure password, essential for managing and moving your assets without restrictions. You can export your private key at any time, ensuring sole access to your funds.<br>
+            <a href="#">Learn how to export your private key here</a></p>
+            <p><strong style="color: var(--foreground);">Keep your private keys private.</strong><br>
+            Do not share your private key with others. While Mystic provides the infrastructure, the security of your assets depends on how securely you handle your private key and passwords. Losing your private key or passwords can result in losing access to your funds. It's crucial to store this information in a safe and secure environment.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFAQ(this)">
+          How do I export my key?
+          <span class="chevron">▼</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            <p>Details on how to export coming soon.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Help Center Links -->
+    <div class="help-links">
+      <h3>Platform Help Centers</h3>
+      <p>Since Mystic aggregates markets from multiple platforms, you can also find answers at their help centers directly.</p>
+      <div class="help-links-row">
+        <a href="https://help.kalshi.com/en/" target="_blank" class="btn btn-secondary">Kalshi Help Center →</a>
+        <a href="https://help.polymarket.com/en/" target="_blank" class="btn btn-secondary">Polymarket Help Center →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleFAQ(btn) {
+      const item = btn.parentElement;
+      item.classList.toggle('open');
+    }
+  </script>
+</body>
+</html>
